@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>No Secrets In Service — Promoting Transparency</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#000000;
+    --cyan: #00ffff;
+    --muted:#9aa0a6;
+    --card-bg: rgba(255,255,255,0.03);
+    --glass: rgba(255,255,255,0.03);
+    --text: #e6ffff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: 'Montserrat', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    scroll-behavior:smooth;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+
+  /* NAVBAR */
+  .navbar {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1200;
+    display:flex;
+    gap:18px;
+    align-items:center;
+    padding:10px 18px;
+    background: rgba(0,0,0,0.35);
+    border-radius:999px;
+    border:1px solid rgba(0,255,255,0.08);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    backdrop-filter: blur(6px);
+  }
+  .nav-link{
+    color:var(--cyan);
+    text-decoration:none;
+    font-weight:600;
+    padding:8px 12px;
+    border-radius:8px;
+    position:relative;
+    text-shadow: 0 0 8px rgba(0,255,255,0.12);
+    transition: all .22s ease;
+    cursor:pointer;
+    user-select:none;
+  }
+  .nav-link::after{
+    content:'';
+    position:absolute;
+    left:50%; transform:translateX(-50%);
+    bottom:-6px;
+    width:0; height:3px;
+    background:linear-gradient(90deg,var(--cyan),var(--cyan));
+    border-radius:2px;
+    transition: width .22s ease;
+    box-shadow: 0 0 12px rgba(0,255,255,0.4);
+  }
+  .nav-link:hover::after{ width:60%; }
+  .nav-link.active{
+    color:#fff;
+    filter: drop-shadow(0 0 12px rgba(0,255,255,0.9));
+    text-shadow:0 0 18px rgba(0,255,255,0.9);
+  }
+  .nav-link.pulse{
+    animation: navPulse .9s ease forwards;
+  }
+  @keyframes navPulse{
+    0%{ transform: scale(1); box-shadow: none }
+    40%{ transform: scale(1.06); box-shadow: 0 0 16px rgba(0,255,255,0.35) }
+    100%{ transform: scale(1); box-shadow: 0 0 30px rgba(0,255,255,0.6)}
+  }
+
+  /* HERO */
+  header.hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding: 140px 6% 80px;
+    position:relative;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(0,255,255,0.03), transparent 6%),
+      radial-gradient(circle at 90% 80%, rgba(0,255,255,0.02), transparent 8%),
+      linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+      url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1950&q=80') center/cover no-repeat;
+    color: #dff;
+    overflow:hidden;
+  }
+  .hero .content {
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    gap:36px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .hero-left{
+    flex:1 1 520px;
+    padding:40px;
+    backdrop-filter: blur(4px);
+    border-radius:18px;
+    border:1px solid rgba(0,255,255,0.06);
+    background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(255,255,255,0.02));
+    box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+  }
+  .hero h1{
+    margin:0 0 12px;
+    font-size:48px;
+    color:#fff;
+    letter-spacing:0.4px;
+    line-height:1.02;
+    text-shadow: 0 0 18px rgba(0,255,255,0.95), 0 0 32px rgba(0,255,255,0.6);
+  }
+  .hero h2{
+    margin:0 0 18px;
+    font-size:16px;
+    color:var(--cyan);
+    text-shadow:0 0 10px rgba(0,255,255,0.35);
+    font-weight:600;
+  }
+  .hero p{ color:#bfe; margin-bottom:18px; font-size:15px; }
+
+  .btn{
+    display:inline-block;
+    padding:12px 18px;
+    border-radius:28px;
+    border:2px solid var(--cyan);
+    color: var(--cyan);
+    background:transparent;
+    cursor:pointer;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    transition: all .22s ease;
+    box-shadow: 0 0 10px rgba(0,255,255,0.12);
+  }
+  .btn:hover{
+    background:var(--cyan);
+    color:#000;
+    box-shadow: 0 0 26px rgba(0,255,255,0.95);
+  }
+
+  /* HERO RIGHT: slider + controls */
+  .hero-right{
+    width:560px;
+    max-width:44%;
+    min-width:300px;
+  }
+  .slider{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    height:360px;
+    border:1px solid rgba(0,255,255,0.08);
+    background:#080808;
+    box-shadow:0 10px 40px rgba(0,0,0,0.6), 0 0 18px rgba(0,255,255,0.06) inset;
+  }
+  .slides{
+    display:flex;
+    height:100%;
+    transition: transform .8s cubic-bezier(.2,.9,.2,1);
+    will-change: transform;
+  }
+  .slide{
+    min-width:100%;
+    height:100%;
+    background-size:cover;
+    background-position:center;
+    position:relative;
+  }
+  .slide .caption{
+    position:absolute;
+    left:18px; bottom:18px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.6), rgba(255,255,255,0.02));
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid rgba(0,255,255,0.06);
+    color:#fff; font-weight:600;
+    text-shadow:0 0 6px rgba(0,255,255,0.35);
+  }
+  .arrow{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    background: rgba(0,0,0,0.55);
+    border:1px solid rgba(0,255,255,0.08);
+    width:44px;height:44px;border-radius:50%;
+    display:grid;place-items:center;
+    color:var(--cyan); font-size:20px; cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  }
+  .arrow:hover{ transform:translateY(-50%) scale(1.06); box-shadow: 0 6px 30px rgba(0,255,255,0.14); }
+  .arrow.left{left:12px}
+  .arrow.right{right:12px}
+
+  .dots{
+    position:absolute; left:50%; transform:translateX(-50%);
+    bottom:8px; display:flex; gap:8px;
+  }
+  .dot{
+    width:10px;height:10px;border-radius:10px;background:#222;
+    border:1px solid rgba(255,255,255,0.06);
+    cursor:pointer; box-shadow: 0 0 6px rgba(0,255,255,0.06);
+  }
+  .dot.active{ background:var(--cyan); box-shadow: 0 0 12px rgba(0,255,255,0.9); }
+
+  .slider-controls{
+    display:flex; gap:8px; margin-top:12px; align-items:center; justify-content:space-between;
+  }
+
+  /* FLIP CARDS (4) */
+  .flip-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:18px;
+    margin-top:28px;
+  }
+  .flip{
+    perspective:1200px;
+  }
+  .flip-inner{
+    position:relative;
+    width:100%;
+    height:220px;
+    transform-style:preserve-3d;
+    transition: transform .8s cubic-bezier(.2,.9,.2,1);
+    border-radius:12px;
+  }
+  .flip:hover .flip-inner{ transform: rotateY(180deg); }
+  .flip-face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:12px;
+    overflow:hidden;
+    border:2px solid rgba(0,255,255,0.08);
+    box-shadow: 0 6px 26px rgba(0,0,0,0.6), 0 0 10px rgba(0,255,255,0.06) inset;
+    display:flex;
+    align-items:flex-end;
+    padding:14px;
+  }
+  .face-front{
+    background:#111 center/cover no-repeat;
+    background-size:cover;
+    display:flex; align-items:flex-end; padding:14px;
+  }
+  /* TAG SMALLER + ALLOW WRAP SO WORDS DON'T GET CUT */
+  .face-front .tag{
+    background:rgba(0,0,0,0.55);
+    padding:4px 8px;
+    border-radius:8px;
+    color:var(--cyan);
+    font-weight:700;
+    text-shadow:0 0 6px rgba(0,255,255,0.14);
+    font-size:11px; /* smaller */
+    line-height:1.05;
+    max-width:80%;
+    overflow-wrap:break-word;
+    white-space:normal; /* allow wrap */
+    text-align:center;
+  }
+  .face-back{
+    transform:rotateY(180deg);
+    background: linear-gradient(180deg, rgba(0,0,0,0.78), rgba(0,0,0,0.66));
+    padding:18px;
+    color:#dff;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    align-items:start;
+    justify-content:center;
+  }
+  .face-back strong{ font-size:16px; }
+  .face-back .muted{ font-size:13px; }
+  .back-actions{ margin-top:8px; display:flex; gap:8px; }
+
+  /* ABOUT & BOXES */
+  section{
+    padding:100px 6%;
+    min-height:60vh;
+  }
+  h2.section-title{
+    color:var(--cyan);
+    font-size:22px;
+    margin-bottom:18px;
+    text-shadow:0 0 10px rgba(0,255,255,0.12);
+  }
+  .three-boxes{
+    display:flex; gap:20px; flex-wrap:wrap;
+  }
+  .neon-box{
+    flex:1 1 300px;
+    border-radius:14px;
+    padding:18px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(255,255,255,0.02));
+    border:1px solid rgba(0,255,255,0.06);
+    box-shadow: 0 0 10px rgba(0,255,255,0.06);
+  }
+
+  /* ISSUES - wrapper cards */
+  .issues-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:18px;
+  }
+  .issue-card{
+    border-radius:12px; padding:14px; background:#0b0b0b;
+    border:1px solid rgba(0,255,255,0.06);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+    display:flex; gap:12px; align-items:center;
+  }
+  .issue-img{ width:120px; height:90px; border-radius:8px; background:#111; overflow:hidden; flex-shrink:0; border:1px solid rgba(0,255,255,0.04); }
+  .issue-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* PRODUCT GRID */
+  .product-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px; }
+  .product-card{ border-radius:10px; overflow:hidden; height:140px; background:#091; border:1px solid rgba(0,255,255,0.06); display:flex; align-items:center; justify-content:center; color:var(--cyan); cursor:pointer; position:relative; }
+  .product-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* MESSAGE AREA */
+  .messages{
+    display:flex; gap:12px; flex-wrap:wrap;
+  }
+  .message-form{
+    flex:1 1 420px; display:flex; flex-direction:column; gap:8px;
+  }
+  textarea{ min-height:120px; padding:12px; border-radius:10px; border:1px solid rgba(0,255,255,0.08); background:#060606; color:var(--cyan); resize:vertical; font-family:inherit; }
+  .message-list{ flex:1 1 400px; max-height:300px; overflow:auto; padding:12px; border-radius:10px; border:1px solid rgba(0,255,255,0.06); background:#070707; }
+  .message-item{ padding:10px; border-radius:8px; margin-bottom:8px; border:1px solid rgba(0,255,255,0.06); background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.12)); color:var(--cyan); }
+
+  .muted{ color:#9aa; font-size:13px }
+
+  /* footer */
+  footer{
+    padding:28px 6%; background:#040404; border-top:1px solid rgba(0,255,255,0.02); color:#9ec;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  footer .small{ font-size:13px; color:#9aa; }
+
+  /* Responsive */
+  @media(max-width:1100px){
+    .hero .content{ flex-direction:column; gap:18px; align-items:stretch }
+    .hero-right{ max-width:100%; width:100% }
+    .flip-grid{ grid-template-columns: repeat(2, 1fr) }
+    .product-grid{ grid-template-columns:repeat(2,1fr) }
+    .issues-grid{ grid-template-columns:1fr }
+  }
+  @media(max-width:600px){
+    .flip-grid{ grid-template-columns: 1fr }
+    .navbar{ gap:10px; padding:8px; top:8px }
+    .hero h1{ font-size:30px }
+    footer{ flex-direction:column; align-items:flex-start; gap:10px; }
+    .face-front .tag{ font-size:10px; }
+  }
+
+  /* small helpers */
+  .right { text-align:right }
+  .center { text-align:center }
+  .visually-hidden{ position:absolute!important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
+</style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" aria-label="Main navigation">
+    <a class="nav-link active" data-target="home" role="button" tabindex="0">Home</a>
+    <a class="nav-link" data-target="about" role="button" tabindex="0">About</a>
+    <a class="nav-link" data-target="issues" role="button" tabindex="0">Issue</a>
+    <a class="nav-link" data-target="product" role="button" tabindex="0">Product</a>
+    <a class="nav-link" data-target="message" role="button" tabindex="0">Message</a>
+  </nav>
+
+  <!-- HERO -->
+  <header id="home" class="hero" role="banner">
+    <div class="content">
+      <div class="hero-left" aria-hidden="false">
+        <h2>Promoting Transparency in Governance and Accountability</h2>
+        <h1>No Secrets In Service</h1>
+        <p>In every community, trust is built on openness. No Secrets in Service is a commitment to clear, honest, and accountable governance. Together we shape a future where public service truly means serving the people.</p>
+
+        <!-- flip cards (Transparency, Accountability, Responsibility, People First) -->
+        <div class="flip-grid" style="margin-top:28px;">
+          <div class="flip" data-key="transparency">
+            <div class="flip-inner">
+              <div class="flip-face face-front" id="front-transparency" style="background-image:linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)), url(https://uploads.onecompiler.io/43xmjhw54/4424tr76s/IMG_2300.jpeg)">
+                <div class="tag">Transparency</div>
+              </div>
+              <div class="flip-face face-back">
+                <div><strong>Transparency</strong></div>
+                <div class="muted">Open data and open processes — anyone should be able to find the facts. We push for clear public reporting and easy access to information.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip" data-key="accountability">
+            <div class="flip-inner">
+              <div class="flip-face face-front" id="front-accountability" style="background-image:linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)), url(https://uploads.onecompiler.io/43xmjhw54/44276hmuk/IMG_2313.jpeg)">
+                <div class="tag">Accountability</div>
+              </div>
+              <div class="flip-face face-back">
+                <div><strong>Accountability</strong></div>
+                <div class="muted">Leaders answer to the people — audited, accountable and responsive governance builds trust.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip" data-key="responsibility">
+            <div class="flip-inner">
+              <div class="flip-face face-front" id="front-responsibility" style="background-image:linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)), url(https://uploads.onecompiler.io/43xmjhw54/44276hmuk/IMG_2314.jpeg)">
+                <div class="tag">Responsibility</div>
+              </div>
+              <div class="flip-face face-back">
+                <div><strong>Responsibility</strong></div>
+                <div class="muted">Doing the right thing for the community — ethical leadership and careful stewardship of public resources.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flip" data-key="people">
+            <div class="flip-inner">
+              <div class="flip-face face-front" id="front-people" style="background-image:linear-gradient(rgba(0,0,0,0.25),rgba(0,0,0,0.25)), url(https://uploads.onecompiler.io/43xmjhw54/44276hmuk/IMG_2312.jpeg)">
+                <div class="tag">People First</div>
+              </div>
+              <div class="flip-face face-back">
+                <div><strong>People First</strong></div>
+                <div class="muted">Public service centered on people’s needs — decisions that prioritize community well-being.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- hero-left -->
+
+      <div class="hero-right">
+        <!-- Slider -->
+        <div class="slider" aria-roledescription="image carousel" aria-label="Image carousel">
+          <div class="slides" id="slides" aria-live="polite">
+            <!-- default slides -->
+            <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=60');">
+              <div class="caption">Into the Wild</div>
+            </div>
+            <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=60');">
+              <div class="caption">Rule with Courage</div>
+            </div>
+            <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=60');">
+              <div class="caption">Find Your Peace</div>
+            </div>
+          </div>
+
+          <button class="arrow left" id="prev" aria-label="Previous slide" title="Previous">&#10094;</button>
+          <button class="arrow right" id="next" aria-label="Next slide" title="Next">&#10095;</button>
+          <div class="dots" id="dots" aria-hidden="false"></div>
+        </div>
+
+        <div class="slider-controls" style="margin-top:14px;">
+          <div style="font-size:12px" class="muted">Auto-play every 5s • Click dots</div>
+        </div>
+      </div> <!-- hero-right -->
+    </div> <!-- content -->
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle" class="section-title">About — No Secrets In Service</h2>
+    <p style="max-width:980px">No Secrets in Service stands for integrity, openness, and accountability. We push for systems where citizens are informed, leaders are answerable, and decisions are made in the light of public knowledge. <strong>Highlighted:</strong> <span style="color:var(--cyan)">Our Vision</span>, <span style="color:var(--cyan)">Who we are</span>, <span style="color:var(--cyan)">Join Us</span> — click the links below to scroll to each part.</p>
+
+    <div style="display:flex; gap:12px; margin-top:14px; flex-wrap:wrap">
+      <a class="nav-link" data-target="vision" role="button" tabindex="0">Our Vision</a>
+      <a class="nav-link" data-target="who" role="button" tabindex="0">Who we are</a>
+      <a class="nav-link" data-target="join" role="button" tabindex="0">Join Us</a>
+    </div>
+
+    <div id="vision" style="margin-top:22px" class="three-boxes">
+      <div class="neon-box">
+        <h3>Our Vision</h3>
+        <p>To build a society where governance is transparent, accountable, and grounded in public trust.</p>
+        <div id="vision-pic" style="margin-top:12px; height:160px; border-radius:10px; overflow:hidden; background:#0a0a0a; border:1px solid rgba(0,255,255,0.04)">
+          <img src="https://uploads.onecompiler.io/4427e89cj/4427nt5ae/1000000634.jpg" alt="Vision image" style="width:100%;height:100%;object-fit:cover;display:block">
+        </div>
+      </div>
+
+      <div class="neon-box" id="who">
+        <h3>Who we are</h3>
+        <p>We are Empowerment and Technologies HUMSS students building an advocacy to amplify truth, fairness, and accountability in governance.</p>
+        <p><strong>Team Members</strong> (click image to change):</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <!-- team placeholders: clicking opens a hidden file input -->
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Jamie" data-team-id="team-1" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/442798kn8/IMG_2361.jpeg" alt="Jamie" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Jamie</div>
+          </div>
+
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Dave" data-team-id="team-2" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/442798kn8/IMG_2359.jpeg" alt="Dave" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Dave</div>
+          </div>
+
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Nash" data-team-id="team-3" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/442798kn8/IMG_1191.png" alt="Nash" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Nash</div>
+          </div>
+
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Joyce" data-team-id="team-4" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/442798kn8/att.xL1vVYyVfXpEpPe2YOQUra7zzF5zKM-uhGQwB6TwcU4.jpeg" alt="Joyce" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Joyce</div>
+          </div>
+
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Erlinda" data-team-id="team-5" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/442798kn8/IMG_2360.png" alt="Erlinda" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Erlinda</div>
+          </div>
+
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Julie" data-team-id="team-6" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/4427jtfmm/att.uhfmtXvETd1hL5U2nlhS9zW18lOBf5Y__-ntJBmP1hM.jpeg" alt="Julie" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Julie</div>
+          </div>
+
+          <div style="width:78px; text-align:center;">
+            <button class="product-card" data-team="Kim" data-team-id="team-7" style="width:78px;height:78px;border-radius:10px;background:#111;border:1px solid rgba(0,255,255,0.04);overflow:hidden;padding:0;">
+              <img src="https://uploads.onecompiler.io/43xmjhw54/442798kn8/att.YipNdf_JvmXJkycFRFQfBSYxHt0gM6Er-RUYV1VuICc.jpeg" alt="Kim" style="width:100%;height:100%;object-fit:cover;display:block">
+            </button>
+            <div style="font-size:12px;margin-top:6px">Kim</div>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <small class="muted">Click any team picture to swap it.</small>
+        </div>
+      </div>
+
+      <div class="neon-box" id="join">
+        <h3>Join Us</h3>
+        <p>Be part of our movement! Support advocacy by sharing our message and demanding accountability from leaders. Join our mailing list for updates and events.</p>
+        <div id="join-pic" style="margin-top:12px; height:160px; border-radius:10px; overflow:hidden; background:#0a0a0a; border:1px solid rgba(0,255,255,0.04)">
+          <img src="https://uploads.onecompiler.io/4427e89cj/4427nt5ae/1000000633.jpg" alt="Join us" style="width:100%;height:100%;object-fit:cover;display:block">
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ISSUES -->
+  <section id="issues" aria-labelledby="issuesTitle">
+    <h2 id="issuesTitle" class="section-title">Issues</h2>
+    <p class="muted">Key areas where transparency strengthens public service.</p>
+
+    <div class="issues-grid" style="margin-top:12px">
+      <div class="issue-card">
+        <div class="issue-img" id="issue1"><img src="https://uploads.onecompiler.io/4427e89cj/4427eexhf/1000000632.jpg" alt="alt="corruption"></div>
+        <div>
+          <h4>Corruption in Public Funds</h4>
+          <p class="muted">Misuse of public funds and anomalous projects deprive services of resources.</p>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-img" id="issue2"><img src="https://uploads.onecompiler.io/4427e89cj/4427epn6z/1000000631.jpg" alt="alt="transparency"></div>
+        <div>
+          <h4>Lack of Transparency in Infrastructure</h4>
+          <p class="muted">Some projects lack clear reporting or public consultation, enabling overpriced contracts.</p>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-img" id="issue3"><img src="https://uploads.onecompiler.io/4427e89cj/4427epn6z/1000000630.jpg" alt="alt="red tape"></div>
+        <div>
+          <h4>Red Tape & Bureaucracy</h4>
+          <p class="muted">Lengthy procedures and informal payments slow down services.</p>
+        </div>
+      </div>
+
+      <div class="issue-card">
+        <div class="issue-img" id="issue4"><img src="https://uploads.onecompiler.io/4427e89cj/4427epn6z/1000000629.jpg" alt="alt="dynasty"></div>
+        <div>
+          <h4>Political Dynasties & Weak Local Accountability</h4>
+          <p class="muted">Concentrated power can allow opacity and reduce checks on officials.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT -->
+  <section id="product" aria-labelledby="productTitle">
+    <h2 id="productTitle" class="section-title">Product — Honesty Store</h2>
+
+    <div class="product-grid" id="productGrid" style="margin-top:12px">
+      <div class="product-card" data-slot="p1" id="p1"><img src="https://uploads.onecompiler.io/4427e89cj/4427nt5ae/1000000635.jpg" alt="alt="Honesty store 1"></div>
+      <div class="product-card" data-slot="p2" id="p2"><img src="https://uploads.onecompiler.io/4427e89cj/4427nt5ae/1000000636.jpg" alt="alt="Honesty store 2"></div>
+      <div class="product-card" data-slot="p3" id="p3"><img src="https://uploads.onecompiler.io/4427e89cj/4427nt5ae/1000000637.jpg" alt="alt="Honesty store 3"></div>
+      <div class="product-card" data-slot="p4" id="p4"><img src="https://uploads.onecompiler.io/4427e89cj/4427nt5ae/1000000638.jpg" alt="alt="Honesty store 3"></div>
+    </div>
+
+    <p style="margin-top:10px" class="muted">🌿 Gunita – Campus Integrity Crusaders Honesty Store
+
+is a transparency-driven initiative founded by Jamie Belle Alvarez, the dedicated and visionary President of the organization. 
+
+This project was created with the goal of nurturing a culture of honesty, integrity, and trustworthiness within the school community.
+At its heart, the Honesty Store operates on a simple yet powerful principle — “Trust is the foundation of character.” 
+
+Students are encouraged to buy items, leave payment, and take their change without any cashier or supervision. This simple act of trust teaches responsibility and personal accountability, reminding everyone that true integrity is shown not when people are watching, but when no one is.
+
+The name “Gunita,” meaning memory or remembrance, symbolizes the store’s deeper purpose — to leave a lasting memory and lesson about moral values that each student will carry beyond campus life. It serves as a living example that honesty is not just a rule, but a daily choice that strengthens the entire community.
+
+Through this initiative, Jamie Belle Alvarez and the Campus Integrity Crusaders aim to promote transparency, ethical leadership, and good governance, proving that even small acts of honesty can inspire positive change. 
+
+The Honesty Store stands not only as a place of transaction, but also as a beacon of character and trust — a reminder that integrity begins with us.</p>
+  </section>
+
+  <!-- MESSAGE -->
+  <section id="message" aria-labelledby="messageTitle">
+    <h2 id="messageTitle" class="section-title">Message — Share Your Thoughts</h2>
+    <p class="muted">Two messages visible at a time. Leave a note about transparency & accountability. You can delete your messages.</p>
+
+    <div class="messages">
+      <div class="message-form">
+        <textarea id="messageText" placeholder="Write your message (max 500 chars)"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="submitMsg">Submit</button>
+          <button class="small-btn" id="clearAllMessages">Clear All</button>
+          <div style="margin-left:auto" class="muted" id="msgCount">0 / 2</div>
+        </div>
+      </div>
+      <div class="message-list" id="messageList" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <strong>No Secrets In Service</strong>
+      <div class="small">Promoting transparency & accountability • Student advocacy project</div>
+    </div>
+    <div class="right">
+      <div class="small">Made with ♥ • <span class="muted">Last updated: Oct 11, 2025</span></div>
+    </div>
+  </footer>
+
+  <!-- Hidden file input for clickable image replacement (no visible upload UI) -->
+  <input id="genericImageInput" type="file" accept="image/*" style="display:none" aria-hidden="true">
+
+<script>
+/* Utility */
+function $(sel, ctx){ return (ctx||document).querySelector(sel); }
+function $all(sel, ctx){ return Array.from((ctx||document).querySelectorAll(sel)); }
+
+/* NAV */
+const navLinks = $all('.nav-link');
+function setActiveNav(target){
+  navLinks.forEach(a=>{
+    if(a.dataset.target === target || (target==='home' && a.dataset.target==='home')){
+      a.classList.add('active');
+      a.classList.add('pulse');
+      setTimeout(()=>a.classList.remove('pulse'), 700);
+    } else {
+      a.classList.remove('active');
+    }
+  });
+}
+navLinks.forEach(link=>{
+  link.addEventListener('click', ()=>{
+    const target = link.dataset.target;
+    const el = document.getElementById(target);
+    if(el){
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+      setActiveNav(target);
+    }
+  });
+});
+
+/* SLIDER */
+const slidesWrapper = document.getElementById('slides');
+let slides = Array.from(slidesWrapper.children);
+let current = 0;
+const dotsContainer = document.getElementById('dots');
+let interval;
+
+function renderDots(){
+  dotsContainer.innerHTML = '';
+  slides = Array.from(slidesWrapper.children);
+  slides.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className='dot' + (i===current ? ' active' : '');
+    d.setAttribute('role','button');
+    d.setAttribute('aria-label','Go to slide '+(i+1));
+    d.tabIndex = 0;
+    d.addEventListener('click', ()=> moveTo(i));
+    d.addEventListener('keydown', (e)=>{ if(e.key==='Enter') moveTo(i); });
+    dotsContainer.appendChild(d);
+  });
+}
+
+function updateTransform(){
+  slidesWrapper.style.transform = translateX(-${current*100}%);
+}
+
+function updateSlides(){
+  slides = Array.from(slidesWrapper.children);
+  if(current >= slides.length) current = slides.length - 1;
+  if(current < 0) current = 0;
+  updateTransform();
+  renderDots();
+}
+
+function moveTo(i){
+  if(slides.length === 0) return;
+  current = (i + slides.length) % slides.length;
+  updateTransform();
+  renderDots();
+}
+function nextSlide(){ moveTo(current+1); }
+function prevSlide(){ moveTo(current-1); }
+
+document.getElementById('next').addEventListener('click', ()=>{ stopAuto(); nextSlide(); startAuto(); });
+document.getElementById('prev').addEventListener('click', ()=>{ stopAuto(); prevSlide(); startAuto(); });
+
+function startAuto(){ stopAuto(); interval = setInterval(()=>{ nextSlide(); }, 5000); }
+function stopAuto(){ if(interval) clearInterval(interval); }
+
+renderDots();
+startAuto();
+
+/* IMAGE CLICK-TO-REPLACE (hidden file input) */
+const genericImageInput = document.getElementById('genericImageInput');
+let genericTarget = null;
+
+/* clicking team or product items will open file picker — no visible upload UI */
+$all('[data-team-id]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    genericTarget = btn.getAttribute('data-team-id');
+    genericImageInput.click();
+  });
+});
+$all('.product-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    genericTarget = card.id; // p1..p4
+    genericImageInput.click();
+  });
+});
+
+/* Also allow replacing vision/join/issue images by clicking their containers */
+const clickableContainers = ['vision-pic','join-pic','issue1','issue2','issue3','issue4'];
+clickableContainers.forEach(id=>{
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.cursor = 'pointer';
+  el.addEventListener('click', ()=>{
+    genericTarget = id;
+    genericImageInput.click();
+  });
+});
+
+genericImageInput.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) { genericTarget = null; return; }
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const url = ev.target.result;
+    if(!genericTarget) return;
+    if(genericTarget.startsWith('team-')){
+      const btn = document.querySelector([data-team-id="${genericTarget}"]);
+      if(btn){
+        btn.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url; img.alt = 'Team image';
+        img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+        btn.appendChild(img);
+      }
+    } else if(genericTarget.startsWith('p')){
+      const el = document.getElementById(genericTarget);
+      if(el){
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url; img.alt = 'Product image';
+        img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+        el.appendChild(img);
+      }
+    } else {
+      const el = document.getElementById(genericTarget);
+      if(el){
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url; img.alt = 'User image';
+        img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+        el.appendChild(img);
+      }
+    }
+  };
+  reader.readAsDataURL(f);
+  e.target.value = '';
+  genericTarget = null;
+});
+
+/* MESSAGES (max 2 saved) */
+const messageList = document.getElementById('messageList');
+const msgCountEl = document.getElementById('msgCount');
+let messages = [];
+
+try {
+  messages = JSON.parse(localStorage.getItem('nsis_messages') || '[]');
+  if(!Array.isArray(messages)) messages = [];
+} catch(err){
+  messages = [];
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, (c)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function renderMessages(){
+  messageList.innerHTML = '';
+  messages.forEach((m, idx)=>{
+    const div = document.createElement('div');
+    div.className='message-item';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div style="max-width:78%">${escapeHtml(m.text)}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <small class="muted" style="font-size:11px">${escapeHtml(m.time)}</small>
+        <button class="small-btn" data-del="${m.id}" aria-label="Delete message ${idx+1}">Delete</button>
+      </div>
+    </div>`;
+    messageList.appendChild(div);
+  });
+  msgCountEl.textContent = ${messages.length} / 2;
+  $all('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-del');
+      messages = messages.filter(x=>x.id!==id);
+      localStorage.setItem('nsis_messages', JSON.stringify(messages));
+      renderMessages();
+    });
+  });
+}
+
+document.getElementById('submitMsg').addEventListener('click', ()=>{
+  const ta = document.getElementById('messageText');
+  const txt = ta.value.trim();
+  if(!txt) return alert('Write a message first');
+  if(txt.length>500) return alert('Message too long (max 500 chars)');
+  if(messages.length >= 2) return alert('Only 2 messages allowed at a time. Delete one to add a new message.');
+  const id = Math.random().toString(36).slice(2,9);
+  const time = new Date().toLocaleString();
+  messages.push({id, text:txt, time});
+  localStorage.setItem('nsis_messages', JSON.stringify(messages));
+  ta.value='';
+  renderMessages();
+});
+
+document.getElementById('clearAllMessages').addEventListener('click', ()=>{
+  if(!confirm('Clear all messages?')) return;
+  messages=[];
+  localStorage.setItem('nsis_messages', JSON.stringify(messages));
+  renderMessages();
+});
+renderMessages();
+
+/* Scrollspy */
+const sections = ['home','about','issues','product','message'];
+function onScroll(){
+  const scrollPos = window.scrollY + window.innerHeight/3;
+  let currentSection = 'home';
+  sections.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && el.offsetTop <= scrollPos) currentSection = id;
+  });
+  setActiveNav(currentSection);
+}
+window.addEventListener('scroll', onScroll);
+
+/* Keyboard: Enter triggers click for accessible buttons */
+document.querySelectorAll('button, .nav-link, .small-btn, .btn').forEach(el=>{
+  el.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') el.click(); });
+});
+</script>
+</body>
+</html>
